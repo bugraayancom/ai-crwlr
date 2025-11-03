@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ filename }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a2e;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 30px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 600;
+            max-width: 60%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-header {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+        }
+
+        .btn-header:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Split Container */
+        .split-container {
+            display: flex;
+            height: calc(100vh - 60px);
+            background: #1a1a2e;
+        }
+
+        /* PDF Panel (Sol taraf) */
+        .pdf-panel {
+            flex: 1;
+            background: #2d2d44;
+            display: flex;
+            flex-direction: column;
+            border-right: 3px solid #667eea;
+            position: relative;
+        }
+
+        .pdf-header {
+            background: #16213e;
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            border-bottom: 1px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pdf-viewer {
+            flex: 1;
+            background: #1a1a2e;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pdf-viewer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .pdf-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #999;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .pdf-placeholder svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        /* Summary Panel (Sağ taraf) */
+        .summary-panel {
+            flex: 1;
+            background: white;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .summary-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 2px solid #667eea;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .summary-header h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .summary-content {
+            padding: 30px;
+            line-height: 1.8;
+        }
+
+        /* Info Section */
+        .info-section {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+            display: inline-block;
+            min-width: 100px;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        /* Summary Styling */
+        .summary-content h1 {
+            color: #667eea;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            font-size: 24px;
+        }
+
+        .summary-content h2 {
+            color: #764ba2;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .summary-content h3 {
+            color: #333;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            font-size: 17px;
+        }
+
+        .summary-content ul, .summary-content ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .summary-content li {
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .summary-content p {
+            margin-bottom: 15px;
+            color: #444;
+        }
+
+        .summary-content strong {
+            color: #667eea;
+        }
+
+        .summary-content em {
+            color: #764ba2;
+        }
+
+        .summary-content code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #e91e63;
+        }
+
+        .summary-content pre {
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+
+        /* No Summary Placeholder */
+        .no-summary {
+            text-align: center;
+            padding: 80px 40px;
+            color: #666;
+        }
+
+        .no-summary svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+            opacity: 0.4;
+        }
+
+        .no-summary h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .no-summary p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .btn-create-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-create-summary:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Scrollbar Styling */
+        .summary-panel::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .summary-panel::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .summary-panel::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 5px;
+        }
+
+        .summary-panel::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+
+        /* Responsive - Toggle Button */
+        .panel-toggle {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        @media (max-width: 1024px) {
+            .split-container {
+                flex-direction: column;
+            }
+
+            .pdf-panel {
+                border-right: none;
+                border-bottom: 3px solid #667eea;
+                height: 50vh;
+            }
+
+            .summary-panel {
+                height: 50vh;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .pdf-panel {
+                display: none;
+            }
+
+            .pdf-panel.active {
+                display: flex;
+                height: 100%;
+            }
+
+            .summary-panel {
+                display: none;
+            }
+
+            .summary-panel.active {
+                display: flex;
+                height: 100%;
+            }
+
+            .panel-toggle {
+                display: block;
+            }
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Note Taking Features */
+        .note-highlight {
+            background-color: rgba(255, 235, 59, 0.4);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .note-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            z-index: 10000;
+            display: none;
+        }
+
+        .note-popup.active {
+            display: block;
+        }
+
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            display: none;
+        }
+
+        .popup-overlay.active {
+            display: block;
+        }
+
+        .note-popup h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .note-form-group {
+            margin-bottom: 20px;
+        }
+
+        .note-form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .note-form-group textarea,
+        .note-form-group input,
+        .note-form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .note-form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .note-form-group textarea:focus,
+        .note-form-group input:focus,
+        .note-form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .selected-text-preview {
+            background: #f0f4ff;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .note-form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-save-note {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-save-note:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel {
+            flex: 1;
+            background: #f0f0f0;
+            color: #333;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        /* Notes Display Section */
+        .notes-section {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .notes-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .note-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .note-item.color-yellow {
+            border-left: 4px solid #ffd700;
+        }
+
+        .note-item.color-green {
+            border-left: 4px solid #4caf50;
+        }
+
+        .note-item.color-blue {
+            border-left: 4px solid #2196f3;
+        }
+
+        .note-item.color-red {
+            border-left: 4px solid #f44336;
+        }
+
+        .note-selected-text {
+            background: #f0f4ff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-style: italic;
+            color: #666;
+        }
+
+        .note-text {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .note-category {
+            background: #667eea;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .note-action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .note-action-btn:hover {
+            opacity: 1;
+        }
+
+        .btn-add-manual-note {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: transform 0.2s;
+        }
+
+        .btn-add-manual-note:hover {
+            transform: translateY(-2px);
+        }
+
+        .no-notes {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .selection-toolbar {
+            position: absolute;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            padding: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .selection-toolbar button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .selection-toolbar button:hover {
+            background: #5568d3;
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            padding: 8px 0;
+            display: none;
+            z-index: 10000;
+            min-width: 200px;
+        }
+
+        .context-menu.active {
+            display: block;
+        }
+
+        .context-menu-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .context-menu-item:hover {
+            background: #f0f4ff;
+        }
+
+        .context-menu-item .icon {
+            font-size: 18px;
+        }
+
+        .context-menu-divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-title">
+            📄 {{ filename }}
+        </div>
+        <div class="header-actions">
+            <a href="/" class="btn-header">🏠 Ana Sayfa</a>
+            <a href="/my-notes" class="btn-header">📝 Notlarım</a>
+            <a href="/download/{{ filename }}" class="btn-header">📥 İndir</a>
+            {% if not summary %}
+            <button onclick="createSummary()" class="btn-header">✨ Özet Oluştur</button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Split Container -->
+    <div class="split-container">
+        <!-- PDF Panel (Sol) -->
+        <div class="pdf-panel">
+            <div class="pdf-header">
+                📄 PDF Görüntüleyici
+            </div>
+            <div class="pdf-viewer">
+                <iframe src="/view/{{ filename }}" type="application/pdf"></iframe>
+            </div>
+        </div>
+
+        <!-- Summary Panel (Sağ) -->
+        <div class="summary-panel">
+            <div class="summary-header">
+                <h2>📝 Türkçe Özet</h2>
+            </div>
+
+            <div class="summary-content">
+                {% if info %}
+                <div class="info-section">
+                    {% for line in info.split('\n') %}
+                        {% if ':' in line %}
+                        <div class="info-item">
+                            <span class="info-label">{{ line.split(':')[0] }}:</span>
+                            <span class="info-value">{{ line.split(':', 1)[1] }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if summary %}
+                <div id="summary-markdown">
+                    {{ summary | safe }}
+                </div>
+
+                <!-- Notes Section -->
+                <div class="notes-section">
+                    <h3>📝 Bu Makale Hakkında Notlarım</h3>
+                    <button class="btn-add-manual-note" onclick="openNotePopup()">
+                        ➕ Yeni Not Ekle
+                    </button>
+                    <div id="notes-list">
+                        <div class="no-notes">Henüz not yok. Metin seçerek veya yukarıdaki butona tıklayarak not ekleyebilirsiniz.</div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="no-summary">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <h2>📝 Özet Henüz Oluşturulmadı</h2>
+                    <p>Bu makale için henüz Türkçe özet oluşturulmamış.</p>
+                    <p style="font-size: 14px; color: #999; margin-bottom: 20px;">
+                        Özet oluşturma süresi: ~2-3 dakika<br>
+                        Maliyet: ~$0.004 (çok ucuz!)
+                    </p>
+                    <button onclick="createSummary()" class="btn-create-summary">
+                        ✨ Özet Oluştur
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Panel Toggle -->
+    <button class="panel-toggle" onclick="togglePanel()">⇄</button>
+
+    <!-- Note Popup -->
+    <div class="popup-overlay" id="noteOverlay" onclick="closeNotePopup()"></div>
+    <div class="note-popup" id="notePopup">
+        <h3>📝 Not Ekle</h3>
+
+        <div class="selected-text-preview" id="selectedTextPreview" style="display: none;">
+            <strong>Seçilen Metin:</strong><br>
+            <span id="selectedTextContent"></span>
+        </div>
+
+        <form onsubmit="saveNote(event)">
+            <div class="note-form-group">
+                <label for="noteText">Not:</label>
+                <textarea id="noteText" placeholder="Notunuzu buraya yazın..." required></textarea>
+            </div>
+
+            <div class="note-form-group">
+                <label for="noteCategory">Kategori:</label>
+                <select id="noteCategory">
+                    <option value="">Kategori Seçin (Opsiyonel)</option>
+                    <option value="Metodoloji">📊 Metodoloji</option>
+                    <option value="Sonuçlar">📈 Sonuçlar</option>
+                    <option value="Önemli Bulgu">💡 Önemli Bulgu</option>
+                    <option value="Soru">❓ Soru / Araştırılacak</option>
+                    <option value="İlginç">⭐ İlginç</option>
+                    <option value="Özet">📝 Özet</option>
+                </select>
+            </div>
+
+            <div class="note-form-group">
+                <label for="noteColor">Renk:</label>
+                <select id="noteColor">
+                    <option value="yellow">🟡 Sarı (Varsayılan)</option>
+                    <option value="green">🟢 Yeşil</option>
+                    <option value="blue">🔵 Mavi</option>
+                    <option value="red">🔴 Kırmızı</option>
+                </select>
+            </div>
+
+            <div class="note-form-actions">
+                <button type="submit" class="btn-save-note">💾 Kaydet</button>
+                <button type="button" class="btn-cancel" onclick="closeNotePopup()">✖ İptal</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Selection Toolbar -->
+    <div class="selection-toolbar" id="selectionToolbar">
+        <button onclick="addNoteFromSelection()">📝 Not Ekle</button>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" onclick="addNoteFromContextMenu()">
+            <span class="icon">📝</span>
+            <span>Not Ekle</span>
+        </div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" onclick="copySelectedText()">
+            <span class="icon">📋</span>
+            <span>Kopyala</span>
+        </div>
+    </div>
+
+    <script>
+        // Convert markdown to HTML
+        const summaryDiv = document.getElementById('summary-markdown');
+        if (summaryDiv) {
+            let content = summaryDiv.innerHTML;
+
+            // Simple markdown conversion
+            content = content
+                .replace(/### (.*?)$/gm, '<h3>$1</h3>')
+                .replace(/## (.*?)$/gm, '<h2>$1</h2>')
+                .replace(/# (.*?)$/gm, '<h1>$1</h1>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/^- (.*?)$/gm, '<li>$1</li>')
+                .replace(/^\d+\. (.*?)$/gm, '<li>$1</li>');
+
+            // Wrap consecutive <li> in <ul>
+            content = content.replace(/(<li>.*?<\/li>\s*)+/gs, function(match) {
+                return '<ul>' + match + '</ul>';
+            });
+
+            summaryDiv.innerHTML = content;
+        }
+
+        // Create summary
+        async function createSummary() {
+            if (!confirm('Özet oluşturulsun mu?\n\nSüre: ~2-3 dakika\nMaliyet: ~$0.004 (OpenAI API kullanılacak)')) {
+                return;
+            }
+
+            const filename = '{{ filename }}';
+            const summaryContent = document.querySelector('.summary-content');
+
+            // Show loading
+            summaryContent.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <h3 style="color: #667eea;">Özet Oluşturuluyor...</h3>
+                    <p style="color: #666;">Bu işlem 2-3 dakika sürebilir. Lütfen bekleyin...</p>
+                    <p style="color: #999; font-size: 14px; margin-top: 20px;">
+                        • PDF'den metin çıkarılıyor (50 sayfa)<br>
+                        • GPT-4o-mini ile özet oluşturuluyor<br>
+                        • Detaylı analiz yapılıyor...
+                    </p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`/summarize/${filename}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Hata: ' + data.error);
+                    location.reload();
+                } else {
+                    alert('✅ Özet başarıyla oluşturuldu!\n\nSayfa yenileniyor...');
+                    location.reload();
+                }
+            } catch (error) {
+                alert('Hata: ' + error.message);
+                location.reload();
+            }
+        }
+
+        // Mobile panel toggle
+        let currentPanel = 'pdf';
+        function togglePanel() {
+            const pdfPanel = document.querySelector('.pdf-panel');
+            const summaryPanel = document.querySelector('.summary-panel');
+
+            if (currentPanel === 'pdf') {
+                pdfPanel.classList.remove('active');
+                summaryPanel.classList.add('active');
+                currentPanel = 'summary';
+            } else {
+                pdfPanel.classList.add('active');
+                summaryPanel.classList.remove('active');
+                currentPanel = 'pdf';
+            }
+        }
+
+        // Initialize mobile view
+        if (window.innerWidth <= 768) {
+            document.querySelector('.pdf-panel').classList.add('active');
+        }
+
+        // ============= NOTE TAKING FUNCTIONALITY =============
+
+        const filename = '{{ filename }}';
+        let selectedText = '';
+        let currentNoteId = null;
+
+        // Load notes on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNotes();
+            setupTextSelection();
+        });
+
+        // Setup text selection listener
+        function setupTextSelection() {
+            const summaryContent = document.querySelector('.summary-content');
+            if (!summaryContent) return;
+
+            summaryContent.addEventListener('mouseup', handleTextSelection);
+            summaryContent.addEventListener('touchend', handleTextSelection);
+
+            // Context menu (right-click)
+            summaryContent.addEventListener('contextmenu', handleContextMenu);
+        }
+
+        // Handle text selection
+        function handleTextSelection(e) {
+            const selection = window.getSelection();
+            const text = selection.toString().trim();
+
+            if (text.length > 0 && text.length < 500) {
+                selectedText = text;
+                showSelectionToolbar(e);
+            } else {
+                hideSelectionToolbar();
+                selectedText = '';
+            }
+        }
+
+        // Show selection toolbar
+        function showSelectionToolbar(e) {
+            const toolbar = document.getElementById('selectionToolbar');
+            const x = e.pageX || (e.touches && e.touches[0].pageX);
+            const y = e.pageY || (e.touches && e.touches[0].pageY);
+
+            toolbar.style.left = x + 'px';
+            toolbar.style.top = (y - 50) + 'px';
+            toolbar.style.display = 'block';
+        }
+
+        // Hide selection toolbar
+        function hideSelectionToolbar() {
+            document.getElementById('selectionToolbar').style.display = 'none';
+        }
+
+        // Add note from selected text
+        function addNoteFromSelection() {
+            if (selectedText) {
+                document.getElementById('selectedTextContent').textContent = selectedText;
+                document.getElementById('selectedTextPreview').style.display = 'block';
+                // Auto-paste selected text into note textarea
+                document.getElementById('noteText').value = `"${selectedText}"\n\n`;
+                openNotePopup();
+                hideSelectionToolbar();
+                // Focus at the end of textarea
+                setTimeout(() => {
+                    const textarea = document.getElementById('noteText');
+                    textarea.focus();
+                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+                }, 100);
+            }
+        }
+
+        // Open note popup
+        function openNotePopup(noteId = null) {
+            currentNoteId = noteId;
+            document.getElementById('noteOverlay').classList.add('active');
+            document.getElementById('notePopup').classList.add('active');
+
+            if (!noteId) {
+                // New note
+                document.getElementById('noteText').value = '';
+                document.getElementById('noteCategory').value = '';
+                document.getElementById('noteColor').value = 'yellow';
+            }
+        }
+
+        // Close note popup
+        function closeNotePopup() {
+            document.getElementById('noteOverlay').classList.remove('active');
+            document.getElementById('notePopup').classList.remove('active');
+            document.getElementById('selectedTextPreview').style.display = 'none';
+            document.getElementById('selectedTextContent').textContent = '';
+            document.getElementById('noteText').value = ''; // Clear textarea
+            selectedText = '';
+            currentNoteId = null;
+        }
+
+        // Save note
+        async function saveNote(e) {
+            e.preventDefault();
+
+            const noteText = document.getElementById('noteText').value;
+            const category = document.getElementById('noteCategory').value;
+            const color = document.getElementById('noteColor').value;
+
+            const noteData = {
+                paper_filename: filename,
+                note_text: noteText,
+                selected_text: selectedText || null,
+                source_type: 'summary',
+                category: category || null,
+                color: color
+            };
+
+            try {
+                const response = await fetch('/notes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(noteData)
+                });
+
+                if (response.ok) {
+                    closeNotePopup();
+                    loadNotes();
+                    showNotification('✅ Not başarıyla kaydedildi!');
+                } else {
+                    const error = await response.json();
+                    alert('Hata: ' + error.error);
+                }
+            } catch (error) {
+                alert('Hata: ' + error.message);
+            }
+        }
+
+        // Load notes
+        async function loadNotes() {
+            try {
+                const response = await fetch(`/notes?paper=${encodeURIComponent(filename)}`);
+                const notes = await response.json();
+
+                const notesList = document.getElementById('notes-list');
+
+                if (notes.length === 0) {
+                    notesList.innerHTML = '<div class="no-notes">Henüz not yok. Metin seçerek veya yukarıdaki butona tıklayarak not ekleyebilirsiniz.</div>';
+                } else {
+                    notesList.innerHTML = notes.map(note => renderNote(note)).join('');
+                }
+            } catch (error) {
+                console.error('Error loading notes:', error);
+            }
+        }
+
+        // Render single note
+        function renderNote(note) {
+            const date = new Date(note.created_at).toLocaleDateString('tr-TR', {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            return `
+                <div class="note-item color-${note.color}">
+                    ${note.selected_text ? `
+                        <div class="note-selected-text">
+                            "${note.selected_text}"
+                        </div>
+                    ` : ''}
+                    <div class="note-text">${escapeHtml(note.note_text)}</div>
+                    <div class="note-meta">
+                        <div>
+                            ${note.category ? `<span class="note-category">${note.category}</span>` : ''}
+                            <span style="margin-left: 10px;">${date}</span>
+                        </div>
+                        <div class="note-actions">
+                            <button class="note-action-btn" onclick="deleteNote('${note.id}')" title="Sil">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Delete note
+        async function deleteNote(noteId) {
+            if (!confirm('Bu notu silmek istediğinizden emin misiniz?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/notes/${noteId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadNotes();
+                    showNotification('🗑️ Not silindi');
+                } else {
+                    alert('Hata: Not silinemedi');
+                }
+            } catch (error) {
+                alert('Hata: ' + error.message);
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Simple notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: #4caf50;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 10000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Hide selection toolbar on click outside
+        document.addEventListener('click', function(e) {
+            const toolbar = document.getElementById('selectionToolbar');
+            const contextMenu = document.getElementById('contextMenu');
+
+            if (!toolbar.contains(e.target)) {
+                hideSelectionToolbar();
+            }
+
+            if (!contextMenu.contains(e.target)) {
+                hideContextMenu();
+            }
+        });
+
+        // ============= CONTEXT MENU (RIGHT CLICK) =============
+
+        // Handle context menu (right-click)
+        function handleContextMenu(e) {
+            const selection = window.getSelection();
+            const text = selection.toString().trim();
+
+            if (text.length > 0 && text.length < 500) {
+                e.preventDefault(); // Prevent default browser context menu
+                selectedText = text;
+                showContextMenu(e);
+                hideSelectionToolbar(); // Hide toolbar if shown
+            }
+        }
+
+        // Show context menu
+        function showContextMenu(e) {
+            const contextMenu = document.getElementById('contextMenu');
+            const x = e.pageX || (e.touches && e.touches[0].pageX);
+            const y = e.pageY || (e.touches && e.touches[0].pageY);
+
+            // Position the menu
+            contextMenu.style.left = x + 'px';
+            contextMenu.style.top = y + 'px';
+            contextMenu.classList.add('active');
+        }
+
+        // Hide context menu
+        function hideContextMenu() {
+            const contextMenu = document.getElementById('contextMenu');
+            contextMenu.classList.remove('active');
+        }
+
+        // Add note from context menu
+        function addNoteFromContextMenu() {
+            if (selectedText) {
+                document.getElementById('selectedTextContent').textContent = selectedText;
+                document.getElementById('selectedTextPreview').style.display = 'block';
+                // Auto-paste selected text into note textarea
+                document.getElementById('noteText').value = `"${selectedText}"\n\n`;
+                openNotePopup();
+                hideContextMenu();
+                // Focus at the end of textarea
+                setTimeout(() => {
+                    const textarea = document.getElementById('noteText');
+                    textarea.focus();
+                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+                }, 100);
+            }
+        }
+
+        // Copy selected text
+        function copySelectedText() {
+            if (selectedText) {
+                navigator.clipboard.writeText(selectedText).then(() => {
+                    showNotification('📋 Metin kopyalandı!');
+                    hideContextMenu();
+                }).catch(err => {
+                    console.error('Copy failed:', err);
+                    hideContextMenu();
+                });
+            }
+        }
+
+        // Hide context menu on scroll
+        document.addEventListener('scroll', hideContextMenu, true);
+    </script>
+</body>
+</html>

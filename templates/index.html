@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Research Crawler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .crawler-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .status {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .status.active {
+            display: block;
+        }
+
+        .papers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .paper-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .paper-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .paper-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .paper-meta {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .paper-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Table View */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+        }
+
+        .papers-table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .papers-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .papers-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .papers-table th:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%);
+        }
+
+        .papers-table th .sort-icon {
+            margin-left: 5px;
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .papers-table th.sorted-asc .sort-icon::after {
+            content: '▲';
+            opacity: 1;
+        }
+
+        .papers-table th.sorted-desc .sort-icon::after {
+            content: '▼';
+            opacity: 1;
+        }
+
+        .papers-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        .papers-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .papers-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .paper-name {
+            color: #333;
+            font-weight: 500;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: block;
+        }
+
+        .paper-name:hover {
+            color: #667eea;
+            text-decoration: underline;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-icon:hover {
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Research Paper Crawler</h1>
+            <p class="subtitle">Akademik makaleleri otomatik indirin ve Türkçe özetlerini alın</p>
+            <div style="margin-top: 20px;">
+                <a href="/my-notes" style="display: inline-block; padding: 12px 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 8px; font-weight: 600; transition: transform 0.2s;">
+                    📝 Notlarım
+                </a>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="total-papers">{{ total_papers }}</div>
+                <div class="stat-label">Toplam Makale</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="total-summaries">0</div>
+                <div class="stat-label">Özet Oluşturuldu</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="total-size">0</div>
+                <div class="stat-label">Toplam Boyut (MB)</div>
+            </div>
+        </div>
+
+        <div class="crawler-section">
+            <h2>🔍 Yeni Makale Ara ve İndir</h2>
+            <form id="crawl-form">
+                <div class="form-group">
+                    <label for="query">Arama Sorgusu</label>
+                    <input type="text" id="query" name="query" placeholder="Örn: deep learning, transformer models, computer vision" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="max_results">Maksimum Makale Sayısı</label>
+                    <input type="number" id="max_results" name="max_results" min="1" max="50" value="5">
+                </div>
+
+                <div class="form-group">
+                    <label for="sources">Kaynak</label>
+                    <select id="sources" name="sources">
+                        <option value="arxiv">arXiv</option>
+                        <option value="semantic_scholar">Semantic Scholar</option>
+                        <option value="both">Her İkisi</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn" id="crawl-btn">
+                    🚀 Aramayı Başlat
+                </button>
+            </form>
+
+            <div class="status" id="status">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div id="status-text">Aranıyor...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="crawler-section">
+            <h2>📚 İndirilen Makaleler ({{ total_papers }})</h2>
+
+            <div class="table-controls">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Makalelerde ara...">
+                <div class="view-toggle">
+                    <span style="color: #666; font-size: 14px;">{{ total_papers }} makale</span>
+                </div>
+            </div>
+
+            {% if papers %}
+            <div class="papers-table">
+                <table id="papersTable">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('name')" data-sort="name">
+                                📄 Makale Adı
+                                <span class="sort-icon"></span>
+                            </th>
+                            <th onclick="sortTable('author')" data-sort="author" style="width: 200px;">
+                                👤 Yazar
+                                <span class="sort-icon"></span>
+                            </th>
+                            <th onclick="sortTable('date')" data-sort="date" style="width: 150px;">
+                                📅 Tarih
+                                <span class="sort-icon"></span>
+                            </th>
+                            <th onclick="sortTable('size')" data-sort="size" style="width: 100px;">
+                                📦 Boyut
+                                <span class="sort-icon"></span>
+                            </th>
+                            <th style="width: 120px; text-align: center;">
+                                📝 Özet
+                            </th>
+                            <th style="width: 200px; text-align: center;">
+                                ⚙️ İşlemler
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for paper in papers %}
+                        <tr>
+                            <td>
+                                <a href="/paper/{{ paper.filename }}" class="paper-name" title="{{ paper.title or paper.filename }}">
+                                    {% set display_name = paper.title or paper.filename %}
+                                    {{ display_name[:60] if display_name|length > 60 else display_name }}
+                                </a>
+                            </td>
+                            <td title="{{ paper.authors }}">{{ paper.authors[:15] + '...' if paper.authors and paper.authors|length > 15 else (paper.authors or 'N/A') }}</td>
+                            <td>{{ paper.modified }}</td>
+                            <td>{{ paper.size_mb }} MB</td>
+                            <td style="text-align: center;">
+                                {% if paper.has_summary %}
+                                <span class="badge badge-success">✓ Var</span>
+                                {% else %}
+                                <span class="badge badge-warning">⚠ Yok</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="table-actions">
+                                    <a href="/paper/{{ paper.filename }}" class="btn-icon btn-primary" title="Görüntüle">👁️</a>
+                                    <a href="/download/{{ paper.filename }}" class="btn-icon btn-success" title="İndir">⬇️</a>
+                                    {% if not paper.has_summary %}
+                                    <button onclick="createSummary('{{ paper.filename }}')" class="btn-icon btn-secondary" title="Özetle">✨</button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <h3>📚 Henüz Makale Yok</h3>
+                <p>Yukarıdaki formu kullanarak makale aramaya başlayın.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Load stats
+        fetch('/stats')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('total-papers').textContent = data.total_papers;
+                document.getElementById('total-summaries').textContent = data.total_summaries;
+                document.getElementById('total-size').textContent = data.total_size_mb;
+            });
+
+        // Crawl form
+        document.getElementById('crawl-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const query = document.getElementById('query').value;
+            const max_results = document.getElementById('max_results').value;
+            const sourcesSelect = document.getElementById('sources').value;
+
+            let sources = [];
+            if (sourcesSelect === 'arxiv') sources = ['arxiv'];
+            else if (sourcesSelect === 'semantic_scholar') sources = ['semantic_scholar'];
+            else sources = ['arxiv', 'semantic_scholar'];
+
+            // Disable button
+            const btn = document.getElementById('crawl-btn');
+            btn.disabled = true;
+            btn.textContent = 'Çalışıyor...';
+
+            // Show status
+            document.getElementById('status').classList.add('active');
+            document.getElementById('status-text').textContent = `"${query}" araması başlatıldı...`;
+
+            try {
+                const response = await fetch('/crawl', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ query, max_results, sources })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Hata: ' + data.error);
+                    document.getElementById('status').classList.remove('active');
+                } else {
+                    // Check status periodically
+                    checkStatus();
+                }
+            } catch (error) {
+                alert('Hata: ' + error.message);
+                document.getElementById('status').classList.remove('active');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 Aramayı Başlat';
+            }
+        });
+
+        function checkStatus() {
+            const interval = setInterval(() => {
+                fetch('/status')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.running) {
+                            clearInterval(interval);
+                            document.getElementById('status-text').textContent = 'Tamamlandı! Sayfa yenileniyor...';
+                            setTimeout(() => location.reload(), 2000);
+                        } else {
+                            document.getElementById('status-text').textContent =
+                                `İşleniyor: ${data.current_paper}`;
+                        }
+                    });
+            }, 2000);
+        }
+
+        async function createSummary(filename) {
+            if (!confirm(`"${filename}" için özet oluşturulsun mu? (OpenAI API kullanılacak)`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/summarize/${filename}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    alert('Hata: ' + data.error);
+                } else {
+                    alert('Özet başarıyla oluşturuldu!');
+                    location.reload();
+                }
+            } catch (error) {
+                alert('Hata: ' + error.message);
+            }
+        }
+
+        // ============= TABLE SORTING =============
+
+        let currentSort = { column: 'date', direction: 'desc' };
+
+        function sortTable(column) {
+            const table = document.getElementById('papersTable');
+            if (!table) return;
+
+            const tbody = table.querySelector('tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+
+            // Toggle direction
+            if (currentSort.column === column) {
+                currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                currentSort.column = column;
+                currentSort.direction = 'asc';
+            }
+
+            // Sort rows
+            rows.sort((a, b) => {
+                let aVal, bVal;
+
+                switch(column) {
+                    case 'name':
+                        aVal = a.cells[0].textContent.trim().toLowerCase();
+                        bVal = b.cells[0].textContent.trim().toLowerCase();
+                        break;
+                    case 'author':
+                        aVal = a.cells[1].textContent.trim().toLowerCase();
+                        bVal = b.cells[1].textContent.trim().toLowerCase();
+                        break;
+                    case 'date':
+                        aVal = a.cells[2].textContent.trim();
+                        bVal = b.cells[2].textContent.trim();
+                        break;
+                    case 'size':
+                        aVal = parseFloat(a.cells[3].textContent);
+                        bVal = parseFloat(b.cells[3].textContent);
+                        break;
+                    default:
+                        return 0;
+                }
+
+                if (currentSort.direction === 'asc') {
+                    return aVal > bVal ? 1 : aVal < bVal ? -1 : 0;
+                } else {
+                    return aVal < bVal ? 1 : aVal > bVal ? -1 : 0;
+                }
+            });
+
+            // Clear tbody
+            tbody.innerHTML = '';
+
+            // Add sorted rows
+            rows.forEach(row => tbody.appendChild(row));
+
+            // Update sort indicators
+            table.querySelectorAll('th').forEach(th => {
+                th.classList.remove('sorted-asc', 'sorted-desc');
+            });
+
+            const sortedHeader = table.querySelector(`th[data-sort="${column}"]`);
+            if (sortedHeader) {
+                sortedHeader.classList.add(`sorted-${currentSort.direction}`);
+            }
+        }
+
+        // ============= TABLE SEARCH =============
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const table = document.getElementById('papersTable');
+                const rows = table?.querySelectorAll('tbody tr');
+
+                if (!rows) return;
+
+                let visibleCount = 0;
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                // Update count
+                const countDisplay = document.querySelector('.view-toggle span');
+                if (countDisplay) {
+                    countDisplay.textContent = searchTerm ?
+                        `${visibleCount} / ${rows.length} makale` :
+                        `${rows.length} makale`;
+                }
+            });
+        }
+
+        // Initial sort by date (newest first)
+        if (document.getElementById('papersTable')) {
+            setTimeout(() => sortTable('date'), 100);
+        }
+    </script>
+</body>
+</html>
